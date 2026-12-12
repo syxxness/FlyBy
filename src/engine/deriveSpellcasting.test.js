@@ -330,6 +330,26 @@ describe('deriveSpellcasting - talento "X Adept" (chaves sN, AU)', () => {
   it('concede as magias dos círculos s1..s3 que o personagem já tem espaço (nível 5)', () => {
     const feat = deriveSpellcasting(wizard5, dbA, { ...derivedCtx, level: 5 }).origins.find((o) => o.kind === 'feat');
     expect(feat.alwaysPrepared.map((s) => s.raw.name)).toEqual(['Chromatic Orb', 'Shatter', 'Fireball']);
+    expect(feat).toMatchObject({ ability: 'int', abilityMod: 4, saveDc: 15, attackBonus: 7 });
+  });
+
+  it('usa Carisma para um Bruxo com espaços de pacto', () => {
+    const ch = { ...warlock(5), origin: wizard5.origin };
+    const feat = deriveSpellcasting(ch, dbA, { ...derivedCtx, level: 5 }).origins.find((o) => o.kind === 'feat');
+    expect(feat).toMatchObject({ ability: 'cha', saveDc: 14, attackBonus: 6 });
+  });
+
+  it('usa o maior modificador de conjuração entre as classes', () => {
+    const ch = { ...wizard5, classes: [...warlock(1).classes, ...wizard5.classes] };
+    const feat = deriveSpellcasting(ch, dbA, { ...derivedCtx, level: 6 }).origins.find((o) => o.kind === 'feat');
+    expect(feat).toMatchObject({ ability: 'int', saveDc: 15, attackBonus: 7 });
+  });
+
+  it('respeita o atributo explícito da fonte', () => {
+    const adept = { ...evocationAdept, additionalSpells: [{ ...evocationAdept.additionalSpells[0], ability: 'wis' }] };
+    const data = { ...dbA, feats: { feat: [adept] } };
+    const feat = deriveSpellcasting(wizard5, data, { ...derivedCtx, level: 5 }).origins.find((o) => o.kind === 'feat');
+    expect(feat).toMatchObject({ ability: 'wis', saveDc: 11, attackBonus: 3 });
   });
 
   it('só os círculos alcançados: um Mago 3 tem espaço até o 2º círculo', () => {

@@ -132,6 +132,8 @@
 //     Menos em INHERIT_FROM: o texto do Magic Connoisseur e do Warlike Familiar manda
 //     usar o atributo de OUTRO talento (Magic Initiate, Familiar Friend), e o dado diz
 //     só `inherit`; sem esse talento na ficha, fica o aumentado (TC-0244).
+//   - Os oito Adept de AU sem atributo explícito usam a conjuração da classe.
+//     Em multiclasse, a aba mostra o melhor modificador entre as classes conjuradoras.
 //   - reconcileClassSpells (pedido do usuário): (1) trocar ou remover a subclasse
 //     remove as sempre-preparadas da ANTIGA, senão a cópia manual que colapsou na
 //     concessão ressurgia duplicada (o bug do Paladin/Devotion); (2) no level-down,
@@ -678,6 +680,10 @@ export function deriveSpellcasting(character, db, { profBonus, modifiers, level 
     });
   }
 
+  const bestCaster = origins
+    .filter((o) => o.casterCode && o.ability)
+    .sort((a, b) => b.abilityMod - a.abilityMod)[0];
+
   const featBags = featChoiceBags(character);
 
   if (character.species) {
@@ -712,6 +718,9 @@ export function deriveSpellcasting(character, db, { profBonus, modifiers, level 
     const n = (seen.get(id) ?? 0) + 1;
     seen.set(id, n);
     const bag = bagsOf.get(id)?.[n - 1] ?? bagsOf.get(id)?.at(-1);
+    const isAdept = featObj.source === 'AU'
+      && /^(Abjuration|Conjuration|Divination|Enchantment|Evocation|Illusion|Necromancy|Transmutation) Adept$/.test(featObj.name)
+      && featObj.additionalSpells.every((group) => !group.ability);
     const twice = featIds.filter((x) => x === id).length > 1;
     const list = Object.values(bag ?? {}).find((c) => c?.kind === 'spellSet')?.picks?.[0];
     const origin = grantedOrigin({
@@ -724,7 +733,7 @@ export function deriveSpellcasting(character, db, { profBonus, modifiers, level 
       db,
       profBonus,
       modifiers,
-      chosenAbility: spellAbilityPick(bag),
+      chosenAbility: spellAbilityPick(bag) ?? (isAdept ? bestCaster?.ability : null),
       bag,
       maxSlotLevel,
     });
