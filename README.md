@@ -117,6 +117,14 @@ They are separate. What happens in the play mode (hit points, spent slots, condi
 - **Leveling up inside Foundry VTT.** A character exported from FlyBy brings the features of its current level. Foundry levels it up from the D&amp;D 5e system's compendiums, which only contain the SRD content, so anything from your own game data source cannot be added there without additional modules. **Level up in FlyBy, then export and import the character into Foundry again** (right-click it, then **Import Data**; this also replaces what changed during play there).
 - **The play mode tracks your character, not the whole table.** Combat counts your own rounds, not everyone's turn order, and an effect you put on someone else (Bless on an ally) is theirs to track. Equipping gear and preparing spells stay in **Build**.
 
+## Run FlyBy with Docker
+
+From the repository root, run `docker compose up -d --build` and open [http://localhost:8080](http://localhost:8080). Repeat the command after updating the code. Stop the container with `docker compose down`.
+
+The default address is local to this computer. To change the port, set `FLYBY_PORT=8090` in a local `.env` file. To serve other devices, set `FLYBY_BIND` to the host's LAN address and use HTTPS through a reverse proxy for offline support.
+
+FlyBy stores characters and game data in each browser, separately for each site address and port. Export your characters before switching sites, then import them on the new site. Configure your game data source again in Settings for content beyond the bundled SRD, including the Adept feats. No Docker volume is needed.
+
 ## For developers
 
 FlyBy is a React and Vite single-page app with no backend. The rules engine is plain JavaScript with extensive unit tests.
