@@ -17,7 +17,7 @@
 //   SettingsMenu({ onReplayTutorials }): as preferências, vivas (lê os stores).
 //   onLoadTestCharacters(), onRemoveTestCharacters(): carregar e tirar os personagens
 //     modelo, perguntando antes (DDL-0218).
-//   SheetFilesMenu({ onExportFoundry, onExportPdf, onImport }): exportar e
+//   SheetFilesMenu({ onExportFoundry, onExportPdf, onExportMarkdown, onImport }): exportar e
 //     importar.
 //   SheetGuideMenu({ characterId, onRerun, onSetGuided }): o guia do
 //     personagem, vivo (lê o personagem do store).
@@ -176,13 +176,14 @@ export function SettingsMenu({ onReplayTutorials }) {
   );
 }
 
-/** Exportar a ficha (Foundry, PDF) e importar outro personagem. */
-export function SheetFilesMenu({ onExportFoundry, onExportPdf, onImport }) {
+/** Exportar a ficha (Foundry, PDF, Markdown) e importar outro personagem. */
+export function SheetFilesMenu({ onExportFoundry, onExportPdf, onExportMarkdown, onImport }) {
   return (
     <MenuList
       items={[
         { label: 'Export to Foundry VTT', sub: 'Foundry actor JSON', onClick: onExportFoundry },
         { label: 'Export PDF', sub: 'Printable character sheet', onClick: onExportPdf },
+        { label: 'Export Markdown', sub: 'Editable character sheet (.md)', onClick: onExportMarkdown },
         { label: 'Import character', sub: 'Opens a new character from a Foundry file', onClick: onImport },
       ]}
     />

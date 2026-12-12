@@ -3,7 +3,7 @@
 // =============================================================================
 // O QUE FAZ
 //   O menu do topo da página do personagem (pages/Character), o MESMO nos modos
-//   ficha e jogo (DDL-0120): glossário, Export & import (Foundry, PDF, abrir outro
+//   ficha e jogo (DDL-0120): glossário, Export & import (Foundry, PDF, Markdown, abrir outro
 //   personagem), Character guide, Settings, About e o feedback. Os submenus seguem
 //   o padrão de menus do app (AppMenus, DDL-0098).
 //
@@ -14,13 +14,13 @@
 //     replayTutorials(): liga e zera os tutoriais e abre o tour do modo aberto.
 //     safeName(), download(data, suffix): o arquivo baixado.
 //     openFiles(), openGuideMenu(), openSettings(): os submenus.
-//     exportFoundry(), exportPdf(): os dois exports.
+//     exportFoundry(), exportPdf(): os exports de Foundry e PDF.
 //
 // DECISÕES E ARMADILHAS
 //   - O que não mexe na jogatina não muda de um modo para o outro: o menu é um só,
 //     e o único detalhe do modo é QUAL tour o "replay" abre (o da tela aberta).
 //   - setGuided lê o personagem do store: o submenu fica aberto e ele muda embaixo.
-//   - Foundry é o ÚNICO formato de export e import (DDL-0005). O PDF é importado
+//   - Foundry é o ÚNICO formato de export e import (DDL-0005). PDF e Markdown são importados
 //     dinamicamente, fora do bundle principal.
 // -----------------------------------------------------------------------------
 
@@ -36,6 +36,7 @@ import { openGlossary } from '../../store/glossaryStore';
 import { FEEDBACK_URL } from '../../feedback';
 import useTutorialStore, { startTutorial } from '../../store/tutorialStore';
 import { TUT } from '../../tutorial/anchors';
+import { exportMarkdown } from '../common/exportMarkdown';
 import { showPdfExport } from '../common/pdfExportDialog';
 import Icon from '../common/Icon';
 import { buttonClass } from '../common/buttonClass';
@@ -83,7 +84,7 @@ export default function CharacterMenu({ character, db, derived, save, mode, tour
   const openFiles = () =>
     menu({
       title: 'Export & import',
-      content: <SheetFilesMenu onExportFoundry={exportFoundry} onExportPdf={exportPdf} onImport={pickFile} />,
+      content: <SheetFilesMenu onExportFoundry={exportFoundry} onExportPdf={exportPdf} onExportMarkdown={() => exportMarkdown(character, db, derived)} onImport={pickFile} />,
     });
   const openGuideMenu = () =>
     menu({
@@ -109,7 +110,7 @@ export default function CharacterMenu({ character, db, derived, save, mode, tour
         dataTour={tour ? TUT.SHEET_MENU : undefined}
         items={[
           { label: 'Glossary', sub: 'Search every rule, spell, item and feature', onClick: openGlossary },
-          { label: 'Export & import', sub: 'Foundry VTT, PDF, or open another character', onClick: openFiles },
+          { label: 'Export & import', sub: 'Foundry VTT, PDF, Markdown, or import', onClick: openFiles },
           { label: 'Character guide', sub: 'Re-run the creation guide, guide on or off', onClick: openGuideMenu },
           { label: 'Settings', sub: 'Game data, theme, creation guide, tutorials and play history', onClick: openSettings },
           { label: 'About FlyBy', sub: 'Version, credits and licenses', onClick: () => navigate('/about') },

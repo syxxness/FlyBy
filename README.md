@@ -48,6 +48,10 @@ Switch a character from **Build** to **Play** and the sheet becomes the one you 
 
 <p align="center"><img src="docs/images/desktop-play.png" alt="The play mode on a computer: hit points, abilities, conditions and effects on the left, the history of rolls and the combat controls in their own column on the right" width="100%"></p>
 
+### Markdown export
+
+Choose **Export Markdown** from a character’s options on the home screen or from **Export & import** in Build or Play. The editable `.md` file includes stats, feature names and choices, spells by source, equipment and biography. It uses maximum HP and resource totals. Use Foundry JSON for a backup you can import into FlyBy.
+
 ### PDF export
 
 Export a filled-in, printable sheet made for FlyBy, on white or parchment: a combat page with the portrait, boxes to tick for hit points, death saves, spell slots and limited-use abilities, then your features, spells, equipment and story. Keep it to a few pages or print everything in full.
