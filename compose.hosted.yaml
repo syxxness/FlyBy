@@ -1,0 +1,17 @@
+name: flyby-hosted
+services:
+  flyby:
+    build:
+      context: .
+      target: hosted
+      args:
+        VITE_HOSTED: "true"
+    environment:
+      FLYBY_SECURE_COOKIE: "${FLYBY_SECURE_COOKIE:-true}"
+    ports:
+      - "127.0.0.1:${FLYBY_HOSTED_PORT:-8081}:8080"
+    volumes:
+      - flyby-data:/data
+    restart: unless-stopped
+volumes:
+  flyby-data:

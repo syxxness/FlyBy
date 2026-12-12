@@ -14,6 +14,7 @@
 //     getById(id): um personagem da lista.
 // -----------------------------------------------------------------------------
 
+import { hosted } from '../selfhosted/client';
 import { create } from 'zustand';
 import { createCharacter } from '../schema/character';
 import * as repo from '../data/characterRepo';
@@ -45,7 +46,11 @@ const useCharacterStore = create((set, get) => ({
    * @param {import('../schema/character').Character} character
    */
   save: async (character) => {
+    if (hosted) {
+      set({ characters: get().characters.map((c) => (c.id === character.id ? character : c)) });
+    }
     const saved = await repo.saveCharacter(character);
+    if (hosted && get().getById(character.id) !== character) return saved;
     set({
       characters: get().characters.map((c) => (c.id === saved.id ? saved : c)),
     });

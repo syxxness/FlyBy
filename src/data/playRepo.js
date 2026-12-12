@@ -21,6 +21,7 @@
 // -----------------------------------------------------------------------------
 
 import db from './db';
+import { hosted, storage } from '../selfhosted/client';
 import { normalizePlayDoc, compactPlayDoc, HISTORY_LIMITS } from '../engine/playState';
 
 /**
@@ -28,7 +29,7 @@ import { normalizePlayDoc, compactPlayDoc, HISTORY_LIMITS } from '../engine/play
  * @param {string} characterId
  */
 export async function getPlay(characterId) {
-  const raw = await db.play.get(characterId);
+  const raw = hosted ? await storage.read(characterId + '/play') : await db.play.get(characterId);
   return normalizePlayDoc(raw, characterId);
 }
 
@@ -40,7 +41,8 @@ export async function getPlay(characterId) {
  */
 export async function savePlay(doc, { limits = HISTORY_LIMITS, now = new Date() } = {}) {
   const result = compactPlayDoc(doc, limits, now);
-  await db.play.put(result.doc);
+  if (hosted) await storage.write(doc.characterId + '/play', result.doc);
+  else await db.play.put(result.doc);
   return result;
 }
 
@@ -49,5 +51,6 @@ export async function savePlay(doc, { limits = HISTORY_LIMITS, now = new Date() 
  * @param {string} characterId
  */
 export async function removePlay(characterId) {
+  if (hosted) return storage.write(characterId + '/play', null);
   await db.play.delete(characterId);
 }

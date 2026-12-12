@@ -46,3 +46,6 @@ scripts/.portraits-night.json
 scripts/.portraits-night-rehearsal.md
 *.tmp
 .eslintcache
+
+.env
+*.sqlite*

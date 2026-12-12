@@ -74,6 +74,7 @@ import { showPdfExport } from '../components/common/pdfExportDialog';
 import SortButton from '../components/common/SortButton';
 import { NAME_SORT } from '../sorting';
 import { buttonClass } from '../components/common/buttonClass';
+import { hosted } from '../selfhosted/client';
 import AdventureRoster from '../components/adventures/AdventureRoster';
 import useAdventureImport from '../hooks/useAdventureImport';
 import { useSwipeNav } from '../hooks/useSwipeNav';
@@ -200,7 +201,7 @@ export default function Home() {
 
   const view = useSettingsStore((s) => s.selectorView?.roster ?? 'list');
   const setView = useSettingsStore((s) => s.setSelectorView);
-  const experimental = useSettingsStore((s) => s.experimental);
+  const experimental = useSettingsStore((s) => s.experimental) && !hosted;
   const homeMode = useSettingsStore((s) => s.homeMode);
   const setHomeMode = useSettingsStore((s) => s.setHomeMode);
   const side = experimental ? homeMode : 'characters';

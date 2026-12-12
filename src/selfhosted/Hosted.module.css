@@ -1,0 +1,25 @@
+.screen {
+  height: 100dvh;
+  overflow: auto;
+  display: flex;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at top, var(--accent-bg), transparent 75%), var(--bg-soft);
+}
+.card {
+  width: min(100%, 420px);
+  margin: auto;
+  padding: clamp(18px, 5vw, 32px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-layer);
+  overflow-wrap: anywhere;
+}
+.card img { display: block; margin: 0 auto 16px; }
+.stack, .stack label { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); text-align: left; }
+.stack label { gap: 6px; color: var(--text-h); }
+.stack h1, .stack h2, .stack p { margin: 0; }
+.stack h1 { text-align: center; font-size: 1.6rem; }
+.stack h2 { font-size: 1.2rem; margin-top: 8px; }
+.stack code { padding: 12px; background: var(--bg-soft); font-size: .85rem; user-select: all; }
+.stack select, .stack input { box-sizing: border-box; width: 100%; padding: 10px; background: var(--bg-soft); border-radius: var(--radius-field); border: 1px solid var(--border); color: var(--text-h); font-size: 16px; }
+.stack [role="alert"] { color: var(--danger-text); }

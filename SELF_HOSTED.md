@@ -6,11 +6,18 @@
 - Current fork changes include the Adept slot and casting fixes, Markdown character sheets, and Docker Compose with Nginx. The upstream app stores characters and play history separately in IndexedDB.
 - Keep the rules engine and existing JSON formats shared with upstream. Limit hosted changes to server code, storage adapters, startup, content selection, and account controls.
 
+## Hosted implementation
+
+- `compose.hosted.yaml` builds the Node 24 target with `VITE_HOSTED=true`. The default Compose build stays browser-only. Use the [setup and backup instructions](README.md#optional-hosted-accounts-and-sqlite).
+- `server/api.mjs` owns sessions, invitations, account scope, source policy and revision checks. `server/start.mjs` serves the app. SQLite lives in the hosted volume under /data.
+- `src/selfhosted/` provides the account gate, storage queue and roster transfer. Existing repository functions still migrate character data and compact play history. The source URL is shared, while compendium contents and UI preferences are browser caches. Setup links and experimental adventures are disabled in hosted mode.
+- Validate with Node 24+, `npm test` (includes server/api.test.js), and both Compose builds. Use disposable volumes and browser profiles for signup tests. Never claim an owner account in the real deployment.
+
 ## Roadmap
 
-1. Optional Node and SQLite service with persistent storage, owner bootstrap, invite-only players, and an owner-controlled game source.
-2. Private character and play saves, explicit migration from this browser, revision checks and recovery.
-3. Backups and restore drills, richer admin tools, and hosted adventures.
+1. Shipped — Optional Node and SQLite service with persistent storage, owner bootstrap, invite-only players, and an owner-controlled game source.
+2. Shipped — Private character and play saves, native roster transfer, stale-write checks, snapshot recovery and manual SQLite backups.
+3. Next — Password recovery, automated backups and restore drills, atomic saves for actions that change both inventory and play state, and hosted adventures.
 4. Evaluate offline edits, deliberate character sharing, and private homebrew overlays. Only the owner can publish shared content.
 
 ## Working rules
