@@ -129,6 +129,37 @@ The default address is local to this computer. To change the port, set `FLYBY_PO
 
 FlyBy stores characters and game data in each browser, separately for each site address and port. Export your characters before switching sites, then import them on the new site. Configure your game data source again in Settings for content beyond the bundled SRD, including the Adept feats. No Docker volume is needed.
 
+### Optional hosted accounts and SQLite
+
+Keep the browser-only installation on port 8080 or run both versions side by side. The hosted service has a separate Compose project and volume. From the repository root, start it and read the one-time setup code on the Docker host.
+
+```bash
+docker compose -f compose.hosted.yaml up -d --build
+docker compose -f compose.hosted.yaml exec flyby cat /data/setup-token
+```
+
+Open [localhost:8081](http://localhost:8081), enter the code and create the owner account. The code file disappears after setup. Save your login in a password manager. This release has no password reset flow.
+
+- **Move existing characters.** In the original browser on port 8080, refresh and choose **Settings → Download roster backup**. On port 8081 open **Settings → My account → Import roster backup**. Import adds missing IDs and skips existing characters. It includes portraits stored on the character and play history. It leaves the originals in place. Each upload request has a 16 MiB limit per character including history. If interrupted, fix the cause and repeat the import.
+- **Configure game content.** The owner chooses **Settings → Game data source**. Everyone starts with the SRD. Players load the configured source on their next reload. Each browser downloads and caches its own copy. Use a public address visible to all players and pin a release if you want consistent content. Shared content cannot be changed via character imports.
+- **Invite players.** Open [My account](http://localhost:8081/account) and select **Create invitation**. Each code works once within 24 hours. Players choose **Use an invitation code** on the login screen. Disabling a player revokes their sessions and keeps their saves. Accounts see only their own characters in the app. Anyone with host or database access can read the database.
+- **Play and recover saves.** Hosted mode requires a connection. Refresh before switching devices. Avoid simultaneous edits. A conflicting save stops the editor and a reload discards uncommitted edits. **My account → Earlier saves** restores a previous version as a new character. Up to ten snapshots per character are retained, taken before the first change and then at most once every 15 minutes. Deleting a character also removes its snapshots. Adventures remain available only in browser-only mode.
+- **Network access.** The default binding is loopback only. For group access, put a dedicated HTTPS hostname behind a reverse proxy pointing to the local port at the site root. Allow at least 16 MiB request bodies. Leave secure cookies enabled. Set `FLYBY_HOSTED_PORT` to change the local port.
+- **Upgrades.** Back up first, then repeat the hosted `up` command. Stop with `docker compose -f compose.hosted.yaml down`. The named volume persists. Adding `-v` deletes the database.
+
+#### Back up the instance
+
+This creates a consistent SQLite backup while FlyBy is running. Keep it private and off the host. It contains accounts, password hashes, active sessions, game source settings, character sheets, play state and snapshots. Store the roster exports separately for individual recovery.
+
+```bash
+umask 077
+docker compose -f compose.hosted.yaml exec -T flyby node server/backup.mjs > "flyby-$(date +%Y%m%d-%H%M%S).sqlite"
+```
+
+For disaster recovery, stop the service and restore into an empty volume. Copy the verified backup to `/data/flyby.sqlite` with owner `node` and mode `0600`. Keep the old volume intact until you have verified the replacement. Never mix a restored database with journal files from the old one.
+
+See [SELF_HOSTED.md](SELF_HOSTED.md) for maintenance guidance and the roadmap.
+
 ## For developers
 
 FlyBy is a React and Vite single-page app with no backend. The rules engine is plain JavaScript with extensive unit tests.

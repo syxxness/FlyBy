@@ -60,10 +60,11 @@ import { readCache, writeCache, clearCache, isFresh, isComplete } from '../data/
 import { syncCompendium } from '../data/fetcher';
 import { prepareDb } from '../engine/prepareDb';
 import { readSource, writeSource, sameSource } from '../data/dataSource';
+import { hosted } from '../selfhosted/client';
 import { takeSetupLink, decideBoot } from '../data/setupLink';
 
 // ATENÇÃO: lido na carga do módulo, antes do React; um inicializador de estado rodaria duas vezes no StrictMode.
-const SETUP_LINK = takeSetupLink();
+const SETUP_LINK = hosted ? null : takeSetupLink();
 
 /** @typedef {'checking' | 'updating' | 'choose' | 'ready' | 'error'} EngineStatus */
 
@@ -216,7 +217,12 @@ export default function useDataEngine() {
   const changeSource = useCallback(async (next) => {
     trace(`changeSource ${next?.kind}`);
     linkRef.current = null;
-    await writeSource(next);
+    try {
+      await writeSource(next);
+    } catch (err) {
+      window.alert(err.message);
+      return;
+    }
     trace('writeSource done');
     await boot();
   }, [boot]);

@@ -27,6 +27,8 @@ import './index.css'
 import './motion.css'
 import './decor.css'
 import { registerSW } from 'virtual:pwa-register'
+import Hosted from './selfhosted/Hosted'
+import { hosted } from './selfhosted/client'
 import App from './App.jsx'
 import UpdateOverlay from './components/common/UpdateOverlay'
 import useSettingsStore from './store/settingsStore'
@@ -44,7 +46,7 @@ installAppUpdates(registerSW)
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      {hosted ? <Hosted><App /></Hosted> : <App />}
     </BrowserRouter>
     <UpdateOverlay />
   </StrictMode>,

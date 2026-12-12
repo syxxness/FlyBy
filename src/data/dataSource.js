@@ -28,6 +28,7 @@
 // -----------------------------------------------------------------------------
 
 import db from './db';
+import { hosted, session, publishSource } from '../selfhosted/client';
 
 const SOURCE_KEY = 'dataSource';
 
@@ -72,6 +73,7 @@ export function describeSource(src) {
 
 /** A fonte configurada, ou null. */
 export async function readSource() {
+  if (hosted) return session.source;
   try {
     const row = await db.kv.get(SOURCE_KEY);
     const v = row?.value;
@@ -92,6 +94,7 @@ export async function writeSource(src) {
     if (!base) throw new Error('A fonte precisa ser um endereço https.');
     value = { kind: 'url', base };
   }
+  if (hosted) return publishSource(value);
   await db.kv.put({ key: SOURCE_KEY, value });
   return value;
 }

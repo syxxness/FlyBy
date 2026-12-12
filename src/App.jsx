@@ -23,6 +23,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import useDataEngine from './hooks/useDataEngine';
 import DataProvider from './data/DataProvider';
 import UpdatingScreen from './components/common/UpdatingScreen';
+import { hosted, session } from './selfhosted/client';
 import ErrorScreen from './components/common/ErrorScreen';
 import SourceScreen from './components/common/SourceScreen';
 import DialogHost from './components/common/DialogHost';
@@ -49,7 +50,7 @@ export default function App() {
     return <SourceScreen pending={pending} onChoose={changeSource} onDismiss={dismissLink} />;
   }
   if (status === 'error') {
-    return <ErrorScreen onRetry={retry} source={source} onUseSrd={() => changeSource({ kind: 'srd' })} />;
+    return <ErrorScreen onRetry={retry} source={source} onUseSrd={hosted && !session.user.owner ? null : () => changeSource({ kind: 'srd' })} />;
   }
 
   return (
@@ -62,14 +63,18 @@ export default function App() {
             <Route path="/build/:id/wizard" element={<WizardPage />} />
             <Route path="/play/:id" element={<Character />} />
             <Route path="/about" element={<About />} />
-            <Route path="/adventure/:id" element={<Adventure />} />
-            <Route path="/adventure/:id/play" element={<Adventure />} />
-            <Route path="/adventure/:id/scene/:sid" element={<Scene />} />
-            <Route path="/adventure/:id/play/scene/:sid" element={<Scene />} />
-            <Route path="/adventure/:id/creature/:kind/:ref" element={<Creature />} />
-            <Route path="/adventure/:id/play/creature/:kind/:ref" element={<Creature />} />
-            <Route path="/adventure/:id/play/scene/:sid/c/:gid" element={<Creature />} />
-            <Route path="/adventure/:id/play/scene/:sid/combat" element={<Combat />} />
+            {!hosted && (
+              <>
+                <Route path="/adventure/:id" element={<Adventure />} />
+                <Route path="/adventure/:id/play" element={<Adventure />} />
+                <Route path="/adventure/:id/scene/:sid" element={<Scene />} />
+                <Route path="/adventure/:id/play/scene/:sid" element={<Scene />} />
+                <Route path="/adventure/:id/creature/:kind/:ref" element={<Creature />} />
+                <Route path="/adventure/:id/play/creature/:kind/:ref" element={<Creature />} />
+                <Route path="/adventure/:id/play/scene/:sid/c/:gid" element={<Creature />} />
+                <Route path="/adventure/:id/play/scene/:sid/combat" element={<Combat />} />
+              </>
+            )}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

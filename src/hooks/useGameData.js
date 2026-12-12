@@ -18,6 +18,7 @@
 //   - Funciona dentro de uma janela do DialogHost (o SettingsMenu), que fica dentro do DataProvider.
 // -----------------------------------------------------------------------------
 
+import { hosted } from '../selfhosted/client';
 import { useData } from '../data/dataContext';
 import { describeSource, sameSource, SRD_SOURCE, SOURCE_PLACEHOLDER } from '../data/dataSource';
 import { buildSetupLink, resolveSourceInput } from '../data/setupLink';
@@ -59,6 +60,7 @@ export default function useGameData() {
     const res = await ask({
       title: 'Game data source',
       message:
+        (hosted ? 'This changes the source for all players on their next reload. Use a public address with no secrets.\n\n' : '') +
         `Currently using: ${current}.${gaps}\n\n` +
         'The built-in SRD 5.2 content works offline and needs no download. To use other content, paste a GitHub repository or release link, or the address of a folder of game data in the 5etools format. Your characters are not affected.',
       fields: [{

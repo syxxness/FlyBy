@@ -23,6 +23,7 @@
 // -----------------------------------------------------------------------------
 
 import db from './db';
+import { hosted, storage } from '../selfhosted/client';
 import { migrate, makeId, createCharacter } from '../schema/character';
 import { isFoundryActor, foundryToCharacter } from '../engine/foundryImport';
 
@@ -31,7 +32,7 @@ import { isFoundryActor, foundryToCharacter } from '../engine/foundryImport';
  * @returns {Promise<import('../schema/character').Character[]>}
  */
 export async function listCharacters() {
-  const rows = await db.characters.orderBy('meta.updatedAt').reverse().toArray();
+  const rows = hosted ? await storage.list() : await db.characters.orderBy('meta.updatedAt').reverse().toArray();
   return rows.map(migrate);
 }
 
@@ -41,7 +42,7 @@ export async function listCharacters() {
  * @returns {Promise<import('../schema/character').Character|null>}
  */
 export async function getCharacter(id) {
-  const raw = await db.characters.get(id);
+  const raw = hosted ? await storage.read(id) : await db.characters.get(id);
   return raw ? migrate(raw) : null;
 }
 
@@ -55,7 +56,8 @@ export async function saveCharacter(character) {
     ...character,
     meta: { ...character.meta, updatedAt: new Date().toISOString() },
   };
-  await db.characters.put(stamped);
+  if (hosted) await storage.write(stamped.id, stamped);
+  else await db.characters.put(stamped);
   return stamped;
 }
 
@@ -64,6 +66,7 @@ export async function saveCharacter(character) {
  * @param {string} id
  */
 export async function removeCharacter(id) {
+  if (hosted) return storage.write(id, null);
   await db.transaction('rw', db.characters, db.play, async () => {
     await db.characters.delete(id);
     await db.play.delete(id);
@@ -89,7 +92,8 @@ export async function duplicateCharacter(id) {
       updatedAt: now,
     },
   };
-  await db.characters.put(copy);
+  if (hosted) await storage.write(copy.id, copy);
+  else await db.characters.put(copy);
   return copy;
 }
 
@@ -106,7 +110,7 @@ export async function importCharacter(raw, db5e, out = null, { replaceId = null 
   const source = isFoundryActor(raw) ? foundryToCharacter(raw, db5e, out) : raw;
   const migrated = migrate(source);
   const now = new Date().toISOString();
-  const previous = replaceId ? await db.characters.get(replaceId) : null;
+  const previous = replaceId ? await getCharacter(replaceId) : null;
   const imported = {
     ...migrated,
     id: previous ? replaceId : makeId(),
@@ -117,6 +121,7 @@ export async function importCharacter(raw, db5e, out = null, { replaceId = null 
       updatedAt: now,
     },
   };
-  await db.characters.put(imported);
+  if (hosted) await storage.write(imported.id, imported);
+  else await db.characters.put(imported);
   return imported;
 }

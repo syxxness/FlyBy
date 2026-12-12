@@ -38,6 +38,8 @@
 //     personagem aberto (`meta.guided`). Os subtítulos dizem qual é qual.
 // -----------------------------------------------------------------------------
 
+import { hosted, session } from '../../selfhosted/client';
+import { downloadRoster } from '../../selfhosted/backup';
 import MenuList from './MenuList';
 import useSettingsStore from '../../store/settingsStore';
 import useTutorialStore from '../../store/tutorialStore';
@@ -97,13 +99,19 @@ export function SettingsMenu({ onReplayTutorials }) {
   return (
     <MenuList
       items={[
+        { heading: 'Account and backups' },
+        ...(hosted
+          ? [{ label: 'My account', sub: session.user.name + ' · Backups and sign out', href: '/account' }]
+          : [{ label: 'Download roster backup', sub: 'All characters and play history', onClick: () => downloadRoster().catch(e => alert({ title: 'Backup failed', message: e.message })) }]),
         { heading: 'Game data' },
-        { label: 'Game data source', sub: describeSource(source), onClick: chooseSource },
-        ...(source?.kind === 'url'
-          ? [
-              { label: 'Update game data', sub: 'Re-download from the data source', onClick: updateData },
-              { label: 'Copy setup link', sub: 'A link that sets up the same data for your players', onClick: copySetupLink },
-            ]
+        ...(hosted && !session.user.owner
+          ? [{ label: 'Managed by the owner', sub: describeSource(source), disabled: true }]
+          : [{ label: 'Game data source', sub: describeSource(source), onClick: chooseSource }]),
+        ...(source?.kind === 'url' && (!hosted || session.user.owner)
+          ? [{ label: 'Update game data', sub: 'Re-download on this device', onClick: updateData }]
+          : []),
+        ...(source?.kind === 'url' && !hosted
+          ? [{ label: 'Copy setup link', sub: 'A link that sets up the same data for your players', onClick: copySetupLink }]
           : []),
         { heading: 'Theme' },
         ...THEME_CHOICES.map((t) => ({
@@ -156,21 +164,23 @@ export function SettingsMenu({ onReplayTutorials }) {
           keepOpen: true,
           onClick: () => setPlayHistory({ maxAgeDays: n }),
         })),
-        { heading: 'Experimental' },
-        {
-          label: 'Features in development',
-          sub: 'Tools that are still being built; today, the SRD test characters and Adventures (the game master side)',
-          checked: experimental,
-          toggle: true,
-          keepOpen: true,
-          onClick: () => setExperimental(!experimental),
-        },
-        ...(experimental
-          ? [
-              { label: 'Load test characters', sub: 'The SRD model characters of every class, at levels 3, 11 and 20', onClick: onLoadTestCharacters },
-              { label: 'Remove test characters', sub: 'Deletes only the model characters from this device', onClick: onRemoveTestCharacters },
-            ]
-          : []),
+        ...(hosted ? [] : [
+          { heading: 'Experimental' },
+          {
+            label: 'Features in development',
+            sub: 'Tools that are still being built; today, the SRD test characters and Adventures (the game master side)',
+            checked: experimental,
+            toggle: true,
+            keepOpen: true,
+            onClick: () => setExperimental(!experimental),
+          },
+          ...(experimental
+            ? [
+                { label: 'Load test characters', sub: 'The SRD model characters of every class, at levels 3, 11 and 20', onClick: onLoadTestCharacters },
+                { label: 'Remove test characters', sub: 'Deletes only the model characters from this device', onClick: onRemoveTestCharacters },
+              ]
+            : []),
+        ]),
       ]}
     />
   );
