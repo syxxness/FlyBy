@@ -13,7 +13,7 @@
 // FUNÇÕES
 //   Home(): a página. Por dentro: startNew, createNew, openSettings (o submenu), switchSide (o lado) e as
 //     ações por card (abrir, jogar, duplicar,
-//     exportar Foundry e PDF, apagar).
+//     exportar Foundry, PDF e Markdown, apagar).
 //
 // DECISÕES E ARMADILHAS
 //   - Characters | Adventures (DDL-0356, DDL-0358): o mesmo SegmentedControl do Build | Play no
@@ -69,6 +69,7 @@ import { isSamsungInternet, isStandalone, chromeIntentUrl } from '../installHint
 import { SettingsMenu } from '../components/common/AppMenus';
 import styles from './Home.module.css';
 import Icon from '../components/common/Icon';
+import { exportMarkdown } from '../components/common/exportMarkdown';
 import { showPdfExport } from '../components/common/pdfExportDialog';
 import SortButton from '../components/common/SortButton';
 import { NAME_SORT } from '../sorting';
@@ -268,6 +269,7 @@ export default function Home() {
               { label: 'Duplicate', onClick: () => duplicate(c.id) },
               { label: 'Export', sub: 'Foundry actor JSON', onClick: () => handleExport(c) },
               { label: 'Export PDF', sub: 'Printable character sheet', onClick: () => handleExportPdf(c) },
+              { label: 'Export Markdown', sub: 'Editable character sheet (.md)', onClick: () => exportMarkdown(c, db) },
               { label: 'Delete', danger: true, onClick: () => askDelete(c) },
             ]}
           >
