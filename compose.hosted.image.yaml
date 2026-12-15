@@ -1,0 +1,18 @@
+# Hosted FlyBy (accounts and SQLite) from a prebuilt image, for hosts without the
+# source tree (e.g. a Dockhand stack). Build and save it with
+# `tools/docker-image.sh --hosted`, then load dist/flyby-hosted_<sha>.tar on the host
+# (Dockhand: Images > Load from tar). Same project and volume as compose.hosted.yaml.
+name: flyby-hosted
+services:
+  flyby:
+    image: flyby-hosted:latest
+    pull_policy: never
+    environment:
+      FLYBY_SECURE_COOKIE: "${FLYBY_SECURE_COOKIE:-true}"
+    ports:
+      - "127.0.0.1:${FLYBY_HOSTED_PORT:-8081}:8080"
+    volumes:
+      - flyby-data:/data
+    restart: unless-stopped
+volumes:
+  flyby-data:

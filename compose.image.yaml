@@ -1,0 +1,10 @@
+# Browser-only FlyBy from a prebuilt image, for hosts without the source tree
+# (e.g. a Dockhand stack). Build and save it with `tools/docker-image.sh`, then
+# load dist/flyby_<sha>.tar on the host (Dockhand: Images > Load from tar).
+services:
+  flyby:
+    image: flyby:latest
+    pull_policy: never
+    ports:
+      - "${FLYBY_BIND:-127.0.0.1}:${FLYBY_PORT:-8080}:80"
+    restart: unless-stopped

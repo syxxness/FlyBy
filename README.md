@@ -158,6 +158,23 @@ docker compose -f compose.hosted.yaml exec -T flyby node server/backup.mjs > "fl
 
 For disaster recovery, stop the service and restore into an empty volume. Copy the verified backup to `/data/flyby.sqlite` with owner `node` and mode `0600`. Keep the old volume intact until you have verified the replacement. Never mix a restored database with journal files from the old one.
 
+### Deploy from an image file (no registry)
+
+To run FlyBy on a host that doesn't have the source code, such as one managed with [Dockhand](https://dockhand.pro/), build the image on a machine that has the repository and copy it over as a tar file.
+
+```bash
+tools/docker-image.sh            # browser-only → dist/flyby_<commit>.tar
+tools/docker-image.sh --hosted   # accounts and SQLite → dist/flyby-hosted_<commit>.tar
+```
+
+Each tar contains the image tagged with the commit and with `latest`. The tag gets a `-dirty` suffix when the working tree has uncommitted changes. Running `npm run build` empties `dist/`, so move the tar out first.
+
+1. **Load the image on the host.** In Dockhand, open **Images → Load from tar** and upload the file. This works for local and direct-TCP environments. For a Hawser-connected host, copy the file over and run `docker load -i <file>.tar` there.
+2. **Create the stack** from `compose.image.yaml` (browser-only) or `compose.hosted.image.yaml` (hosted). These match the build files except that they use `image: flyby:latest` or `image: flyby-hosted:latest` with `pull_policy: never`, so Docker never builds or pulls from a registry. The same environment variables apply. Set them in the stack's environment.
+3. **Upgrade** by loading a new tar and redeploying the stack. For the hosted service, back up first. To stay on one version, replace `latest` with the commit tag.
+
+The image is built for the build machine's CPU architecture. It won't run on an ARM host if it was built on x86-64. For the hosted image, read the setup code and run backups with the commands above, using `-f compose.hosted.image.yaml`, or open the container's console in Dockhand and run `cat /data/setup-token` or `node server/backup.mjs > /tmp/flyby.sqlite`. Copy the backup off the container afterwards. The image-based hosted stack uses the same project name and `flyby-data` volume as `compose.hosted.yaml` when deployed with Compose from the repository root. Dockhand may name the project after the stack instead, which creates a new, empty volume.
+
 See [SELF_HOSTED.md](SELF_HOSTED.md) for maintenance guidance and the roadmap.
 
 ## For developers
