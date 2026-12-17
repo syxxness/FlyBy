@@ -1,3 +1,27 @@
+// =============================================================================
+// api: hosted accounts, sessions and private character storage
+// =============================================================================
+// O QUE FAZ
+//   The JSON API behind /api in hosted mode. SQLite holds users, sessions, invites,
+//   the instance source and each account's sheets, play history and snapshots.
+//
+// FUNÇÕES
+//   token(), digest(value): random secrets and their stored SHA-256.
+//   requireThat(ok, status, message): throw an HTTP error unless ok.
+//   checkPassword(password): the 12 to 256 character rule.
+//   hashPassword(password, salt): scrypt with the instance parameters.
+//   parseUrl(value), bodyOf(req): validated source address and JSON body.
+//   createApi(directory, secure): open the database and return { handle, close }.
+//
+// DECISÕES E ARMADILHAS
+//   - Scrypt is memory-hard (about 128 MB a call): every route that hashes (setup,
+//     join, login, password) goes through throttle(), one at a time and at most 30
+//     a minute.
+//   - POST password changes the caller's own account only, without the old password
+//     (no email to recover with). It sets a new salt and deletes the account's other
+//     sessions; the device making the change stays signed in.
+// -----------------------------------------------------------------------------
+
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID, randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -11,6 +35,12 @@ const day = 86400000
 function requireThat(ok, status, message) {
   if (!ok) throw Object.assign(new Error(message), { status })
 }
+
+function checkPassword(password) {
+  requireThat(typeof password === 'string' && password.length >= 12 && password.length <= 256, 400, 'Use a password of 12–256 characters.')
+}
+
+const hashPassword = (password, salt) => derive(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 
 function parseUrl(value) {
   try {
@@ -80,6 +110,10 @@ export function createApi(directory, secure = true) {
   let windowStart = 0
   let attempts = 0
   let busy = false
+  const throttle = () => {
+    if (Date.now() - windowStart > 60000) { attempts = 0; windowStart = Date.now() }
+    requireThat(!busy && ++attempts <= 30, 429, 'Too many attempts. Please try again shortly.')
+  }
 
   async function route(req, res, path) {
     const method = req.method
@@ -94,15 +128,14 @@ export function createApi(directory, secure = true) {
 
     if (method === 'POST' && ['setup', 'join', 'login'].includes(path)) {
       const { name, password, code } = await bodyOf(req)
-      if (Date.now() - windowStart > 60000) { attempts = 0; windowStart = Date.now() }
-      requireThat(!busy && ++attempts <= 30, 429, 'Too many attempts. Please try again shortly.')
+      throttle()
       requireThat(typeof name === 'string' && /^[a-zA-Z0-9_.-]{2,40}$/.test(name), 400, 'Use 2–40 letters, digits, dots, underscores or hyphens.')
-      requireThat(typeof password === 'string' && password.length >= 12 && password.length <= 256, 400, 'Use a password of 12–256 characters.')
+      checkPassword(password)
       busy = true
       try {
         const row = query('SELECT * FROM users WHERE name=?').get(name)
         const salt = row?.salt ?? token()
-        const hash = await derive(password, salt, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
+        const hash = await hashPassword(password, salt)
         let id = row?.id
         if (path === 'login') {
           requireThat(row?.enabled && timingSafeEqual(hash, row.hash), 401, 'Invalid username or password.')
@@ -133,6 +166,18 @@ export function createApi(directory, secure = true) {
       query('DELETE FROM sessions WHERE key=?').run(key)
       setCookie('', 0)
       return {}
+    }
+    if (method === 'POST' && path === 'password') {
+      throttle()
+      checkPassword(body.password)
+      busy = true
+      try {
+        const salt = token()
+        const hash = await hashPassword(body.password, salt)
+        query('UPDATE users SET salt=?, hash=? WHERE id=?').run(salt, hash, uid)
+        query('DELETE FROM sessions WHERE user=? AND key<>?').run(uid, key)
+        return {}
+      } finally { busy = false }
     }
     if (path.startsWith('admin/')) {
       requireThat(user.owner, 403, 'Owner access required.')

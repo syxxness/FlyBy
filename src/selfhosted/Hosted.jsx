@@ -5,7 +5,7 @@
 //   Mount the editor only after authentication. Surface write failures across routes.
 //
 // FUNÇÕES
-//   Login, Account: setup, invitations, access and private roster transfer.
+//   Login, Account: setup, invitations, access, password change and private roster transfer.
 //   Hosted: authentication and save error boundary.
 // -----------------------------------------------------------------------------
 
@@ -84,6 +84,27 @@ function Account({ user }) {
         window.location.replace('/');
       })} disabled={busy}>Sign out</Button>
       {message && <p role="status">{message}</p>}
+      <form className={styles.stack} onSubmit={event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const { password, confirm } = Object.fromEntries(new FormData(form));
+        if (password !== confirm) {
+          setMessage('The new passwords do not match.');
+          return;
+        }
+        run(async () => {
+          await request('password', 'POST', { password });
+          form.reset();
+          setMessage('Password changed. Other devices were signed out.');
+        });
+      }}>
+        <h2>Change password</h2>
+        <input type="text" name="username" value={user.name} autoComplete="username" readOnly hidden />
+        <label>New password<input type="password" name="password" minLength={12} maxLength={256} required autoComplete="new-password" /></label>
+        <label>Confirm new password<input type="password" name="confirm" minLength={12} maxLength={256} required autoComplete="new-password" /></label>
+        <small>Use at least 12 characters. Other devices will be signed out.</small>
+        <Button type="submit" disabled={busy}>Change password</Button>
+      </form>
       <h2>My backups</h2>
       <p>Includes your characters and play history. Import adds missing characters only. Keep the file private.</p>
       <Button disabled={busy} onClick={() => run(downloadRoster)}>Download roster backup</Button>

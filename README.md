@@ -142,7 +142,7 @@ docker compose -f compose.hosted.yaml up -d --build
 docker compose -f compose.hosted.yaml exec flyby cat /data/setup-token
 ```
 
-Open [localhost:8081](http://localhost:8081), enter the code and create the owner account. The code file disappears after setup. Save your login in a password manager. This release has no password reset flow.
+Open [localhost:8081](http://localhost:8081), enter the code and create the owner account. The code file disappears after setup. Save your login in a password manager. To change your password, open **My account → Change password**; this signs out your other devices. There is no way yet to recover a forgotten password.
 
 - **Move existing characters.** In the original browser on port 8080, refresh and choose **Settings → Download roster backup**. On port 8081 open **Settings → My account → Import roster backup**. Import adds missing IDs and skips existing characters. It includes portraits stored on the character and play history. It leaves the originals in place. Each upload request has a 16 MiB limit per character including history. If interrupted, fix the cause and repeat the import.
 - **Configure game content.** The owner chooses **Settings → Game data source**. Everyone starts with the SRD. Players load the configured source on their next reload. Each browser downloads and caches its own copy. Use a public address visible to all players and pin a release if you want consistent content. Shared content cannot be changed via character imports.

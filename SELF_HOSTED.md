@@ -18,7 +18,7 @@
 
 1. Shipped — Optional Node and SQLite service with persistent storage, owner bootstrap, invite-only players, and an owner-controlled game source.
 2. Shipped — Private character and play saves, native roster transfer, stale-write checks, snapshot recovery and manual SQLite backups.
-3. Next — Password recovery, automated backups and restore drills, atomic saves for actions that change both inventory and play state, and hosted adventures.
+3. Next — Password recovery for forgotten passwords (self-service password change has shipped), automated backups and restore drills, atomic saves for actions that change both inventory and play state, and hosted adventures.
 4. Evaluate offline edits, deliberate character sharing, and private homebrew overlays. Only the owner can publish shared content.
 
 ## Working rules

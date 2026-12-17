@@ -2,7 +2,7 @@
 // api.test: hosted storage integration with real SQLite and isolated sessions
 // =============================================================================
 // O QUE FAZ
-//   Exercises setup, ownership, server policy, conflicts and persistence.
+//   Exercises setup, ownership, server policy, conflicts, persistence and password changes.
 // -----------------------------------------------------------------------------
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -92,6 +92,28 @@ it('protects private saves, session identity and instance settings across restar
     await owner(key, 'DELETE', { revision: current, playRevision: (await owner(key + '/play')).revision });
     expect(await owner('snapshots')).toEqual([]);
     await owner(key + '/play', 'GET', {}, 404);
+
+    const second = client();
+    await second('login', 'POST', credentials);
+    await second('session');
+    await owner('password', 'POST', { password: 'too short' }, 400);
+    const changed = { ...credentials, password: 'a different test password' };
+    await owner('password', 'POST', { password: changed.password });
+    await owner('characters');
+    await second('characters', 'GET', {}, 401);
+    await client()('login', 'POST', credentials, 401);
+    const third = client();
+    await third('login', 'POST', changed);
+    expect((await third('session')).user.owner).toBe(1);
+    await owner('admin/access', 'POST', { id: user.id, enabled: true });
+    await player('login', 'POST', member);
+    await player('session');
+    await player('password', 'POST', { password: 'the player password' });
+    await client()('login', 'POST', changed);
+    await client()('login', 'POST', member, 401);
+    await client()('login', 'POST', { ...member, password: 'the player password' });
+    await owner('logout', 'POST');
+    await owner('password', 'POST', { password: 'signed out attempt' }, 401);
   } finally {
     api.close();
     rmSync(dir, { recursive: true, force: true });
