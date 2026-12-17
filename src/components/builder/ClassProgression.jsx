@@ -9,7 +9,9 @@
 //   colapsa; feature de SUBCLASSE tem borda accent e tag; listas LONGAS começam
 //   fechadas; a tabela mostra a linha atual e expande. No padrão, os níveis
 //   futuros ficam num divisor "Available at higher levels (N)" ao pé da lista,
-//   fechado, que abre os níveis esmaecidos (N conta as features).
+//   fechado, que abre os níveis esmaecidos (N conta as features). Com subclasse
+//   escolhida, num nível FUTURO o card genérico "Subclass Feature" da classe dá
+//   lugar às features da subclasse; sem ela, o genérico fica.
 //
 // FUNÇÕES
 //   ClassProgression(props): a progressão.
@@ -18,11 +20,15 @@
 // DECISÕES E ARMADILHAS
 //   - O nome da feature é texto do livro: leva `data-entries`, como o EntryContent (a restrição aos anões da
 //     Battlerager do SCAG tem um travessão no nome, que não é texto nosso; o lint da U1 só cobra o nosso, DDL-0354).
+//   - O genérico é a ref de classFeatures com `gainSubclassFeature`, casada por nome e nível. Só sai
+//     se a subclasse tiver feature naquele nível, e só nos níveis futuros. A troca fica na UI para o
+//     motor seguir igual ao do upstream.
 // -----------------------------------------------------------------------------
 
 import SegmentedControl from '../common/SegmentedControl';
 import { useState } from 'react';
 import { classFeatureLevels, isLongFeature } from '../../engine/classProgression';
+import { parseFeatureRef } from '../../engine/classData';
 import EntryContent from '../common/EntryContent';
 import ClassTableView from '../common/ClassTableView';
 import styles from './ClassProgression.module.css';
@@ -43,7 +49,20 @@ export default function ClassProgression({ db, classId, classObj, subclass, leve
       return next;
     });
 
-  const levels = classFeatureLevels(db, classId, classObj, subclass);
+  const subclassSlots = new Set(
+    (classObj?.classFeatures ?? [])
+      .map(parseFeatureRef)
+      .filter((r) => r.gainsSubclass)
+      .map((r) => `${r.name.toLowerCase()}|${r.level}`),
+  );
+  const levels = classFeatureLevels(db, classId, classObj, subclass).map((l) =>
+    l.level > level && l.features.some((f) => f.from === 'subclass')
+      ? {
+          ...l,
+          features: l.features.filter((f) => f.from !== 'class' || !subclassSlots.has(`${f.name.toLowerCase()}|${l.level}`)),
+        }
+      : l,
+  );
   const shown =
     mode === 'full'
       ? levels
