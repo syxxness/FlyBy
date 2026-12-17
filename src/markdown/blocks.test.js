@@ -4,6 +4,9 @@
 // O QUE FAZ
 //   Parágrafo com lead e ênfase, a pontuação do lead, listas aninhadas, quadros,
 //   tabelas (com e sem cabeçalho) e a proteção do texto.
+//
+// FUNÇÕES
+//   md(entries): as entries do livro, pelos blocos, em Markdown.
 // -----------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';

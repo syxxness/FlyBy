@@ -3,8 +3,12 @@
 // =============================================================================
 // O QUE FAZ
 //   Os personagens modelo (SRD) no modelo do Discord: sem tabela, sem entidade HTML,
-//   sem as seções de fora, e o corte em mensagens que cabem no limite com os blocos
+//   sem as seções de fora, os ataques só das armas equipadas (ou o desarmado), e o corte em mensagens que cabem no limite com os blocos
 //   de código fechados em cada parte.
+//
+// FUNÇÕES
+//   render(c): o texto do Discord de um personagem.
+//   fences(part): quantas cercas de bloco de código uma parte tem.
 // -----------------------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest';
@@ -41,6 +45,27 @@ describe('discordMarkdown', () => {
         expect(fences(part) % 2, c.id).toBe(0);
       }
     }
+  });
+
+  it('ataques só das armas equipadas, sem os cantrips', () => {
+    const attacks = (c) => render(c).split('### Attacks\n')[1].split('\n\n')[0].trim();
+    const wizard = models.find((c) => c.id === 'model-m24-wizard-11');
+    const list = attacks(wizard);
+    expect(list).toMatch(/^- \*\*Dagger\*\* \+\d+ · 1d4\+\d+ piercing/m);
+    expect(list).toMatch(/^- \*\*Quarterstaff\*\* /m);
+    expect(list).not.toContain('Cantrip');
+    expect(list.split('\n')).toHaveLength(2);
+  });
+
+  it('sem arma equipada, o Unarmed Strike; o do monge com o dado do Martial Arts', () => {
+    const attacks = (c) => render(c).split('### Attacks\n')[1].split('\n\n')[0].trim();
+    const bare = (id) => {
+      const c = structuredClone(models.find((x) => x.id === id));
+      for (const e of c.inventory) e.equipped = false;
+      return c;
+    };
+    expect(attacks(bare('model-m24-fighter-3'))).toMatch(/^- \*\*Unarmed Strike\*\* \+\d+ · \d+ bludgeoning$/);
+    expect(attacks(bare('model-m24-monk-11'))).toMatch(/^- \*\*Unarmed Strike\*\* \+\d+ · 1d10\+\d+ bludgeoning$/);
   });
 
   it('sem conjuração, não há seção de magias', () => {

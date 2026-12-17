@@ -54,7 +54,7 @@ Choose **Export Markdown** from a character’s options on the home screen or fr
 
 **Content** works like the PDF export. **Compact**, the default, lists feature and item names with a spell table. **Standard** and **Complete** add the full feature text, item text and lore. **Customize** turns sections on or off, sets the detail for each group and shows spells as a table or as a list by level. Your choices are saved on the device.
 
-Set **Format** to **Discord** for a short summary to paste into a Discord message: core stats, abilities and saves, attacks and the spells the character can cast. It uses no tables, because Discord does not show them. A long summary is split into messages under Discord’s 2,000-character limit, each with its own **Copy** button.
+Set **Format** to **Discord** for a short summary to paste into a Discord message: core stats, abilities and saves, attacks with equipped weapons (Unarmed Strike if none) and the spells the character can cast. It uses no tables, because Discord does not show them. A long summary is split into messages under Discord’s 2,000-character limit, each with its own **Copy** button.
 
 ### PDF export
 
