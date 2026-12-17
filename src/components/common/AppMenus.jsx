@@ -193,7 +193,7 @@ export function SheetFilesMenu({ onExportFoundry, onExportPdf, onExportMarkdown,
       items={[
         { label: 'Export to Foundry VTT', sub: 'Foundry actor JSON', onClick: onExportFoundry },
         { label: 'Export PDF', sub: 'Printable character sheet', onClick: onExportPdf },
-        { label: 'Export Markdown', sub: 'Editable character sheet (.md)', onClick: onExportMarkdown },
+        { label: 'Export Markdown', sub: 'Editable sheet (.md) or Discord text', onClick: onExportMarkdown },
         { label: 'Import character', sub: 'Opens a new character from a Foundry file', onClick: onImport },
       ]}
     />

@@ -14,6 +14,8 @@
 //   (src/theme.js). ATENÇÃO à chave KEY: o script inline do index.html a lê.
 //   pdf: as opções da ficha PDF (src/pdf/pdfOptions.js, DDL-0105), a última
 //   escolha do jogador; normalizadas na leitura, então um valor antigo não quebra.
+//   markdown: as opções do Export Markdown (src/markdown/markdownOptions.js), do mesmo
+//   jeito; sem valor gravado, o Compact.
 //   playHistory: a janela do histórico do play mode ({ maxEvents, maxAgeDays },
 //   engine/playState); o que passa dela é dobrado no estado-base (DDL-0108).
 //   experimental: os recursos ainda em desenvolvimento ligados (DDL-0111); o play mode saiu dele no lançamento
@@ -41,7 +43,8 @@
 //   useSettingsStore: o store. setGuidance(value) muda a preferência;
 //     dismissSamsungHint() esconde o aviso de instalação do Samsung Internet;
 //     setTheme(value) grava o tema e o aplica no documento; setPdfOptions(opts)
-//     grava as opções da ficha PDF; setPlayHistory(patch) muda a janela do
+//     grava as opções da ficha PDF; setMarkdownOptions(opts) as do Export
+//     Markdown; setPlayHistory(patch) muda a janela do
 //     histórico do play mode; setExperimental(on) liga ou desliga os recursos em
 //     desenvolvimento; setDiceAnimation(value) muda a animação dos dados;
 //     setDiceSound(on) liga ou desliga os sons deles; setPhysicalDice(value) os
@@ -53,6 +56,7 @@
 import { create } from 'zustand';
 import { applyTheme } from '../theme';
 import { normalizePdfOptions } from '../pdf/pdfOptions';
+import { normalizeMarkdownOptions } from '../markdown/markdownOptions';
 import { normalizeLimits } from '../engine/playState';
 
 const KEY = 'builder5e:settings';
@@ -68,15 +72,15 @@ function load() {
     if (!saved.selectorView || typeof saved.selectorView !== 'object') saved.selectorView = {};
     if (!['characters', 'adventures'].includes(saved.homeMode)) saved.homeMode = 'characters';
     if (!['build', 'play'].includes(saved.dmMode)) saved.dmMode = 'build';
-    return { ...saved, pdf: normalizePdfOptions(saved.pdf), playHistory: normalizeLimits(saved.playHistory) };
+    return { ...saved, pdf: normalizePdfOptions(saved.pdf), markdown: normalizeMarkdownOptions(saved.markdown), playHistory: normalizeLimits(saved.playHistory) };
   } catch {
-    return { ...DEFAULTS, pdf: normalizePdfOptions(), playHistory: normalizeLimits() };
+    return { ...DEFAULTS, pdf: normalizePdfOptions(), markdown: normalizeMarkdownOptions(), playHistory: normalizeLimits() };
   }
 }
 
 function persist(state) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ guidance: state.guidance, samsungHintDismissed: state.samsungHintDismissed, theme: state.theme, pdf: state.pdf, playHistory: state.playHistory, experimental: !!state.experimental, diceAnimation: state.diceAnimation, diceChosen: !!state.diceChosen, diceSound: state.diceSound !== false, physicalDice: state.physicalDice, trackAmmo: state.trackAmmo !== false, selectorView: state.selectorView ?? {}, homeMode: state.homeMode, dmMode: state.dmMode }));
+    localStorage.setItem(KEY, JSON.stringify({ guidance: state.guidance, samsungHintDismissed: state.samsungHintDismissed, theme: state.theme, pdf: state.pdf, markdown: state.markdown, playHistory: state.playHistory, experimental: !!state.experimental, diceAnimation: state.diceAnimation, diceChosen: !!state.diceChosen, diceSound: state.diceSound !== false, physicalDice: state.physicalDice, trackAmmo: state.trackAmmo !== false, selectorView: state.selectorView ?? {}, homeMode: state.homeMode, dmMode: state.dmMode }));
   } catch {
     // localStorage indisponível (modo privado): as preferências ficam só em memória.
   }
@@ -101,6 +105,12 @@ const useSettingsStore = create((set, get) => ({
   /** Grava as opções da ficha PDF (normalizadas). */
   setPdfOptions: (opts) => {
     set({ pdf: normalizePdfOptions(opts) });
+    persist(get());
+  },
+
+  /** Grava as opções do Export Markdown (normalizadas). */
+  setMarkdownOptions: (opts) => {
+    set({ markdown: normalizeMarkdownOptions(opts) });
     persist(get());
   },
 

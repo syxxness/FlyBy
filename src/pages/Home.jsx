@@ -69,7 +69,7 @@ import { isSamsungInternet, isStandalone, chromeIntentUrl } from '../installHint
 import { SettingsMenu } from '../components/common/AppMenus';
 import styles from './Home.module.css';
 import Icon from '../components/common/Icon';
-import { exportMarkdown } from '../components/common/exportMarkdown';
+import { showMarkdownExport } from '../components/common/markdownExportDialog';
 import { showPdfExport } from '../components/common/pdfExportDialog';
 import SortButton from '../components/common/SortButton';
 import { NAME_SORT } from '../sorting';
@@ -270,7 +270,7 @@ export default function Home() {
               { label: 'Duplicate', onClick: () => duplicate(c.id) },
               { label: 'Export', sub: 'Foundry actor JSON', onClick: () => handleExport(c) },
               { label: 'Export PDF', sub: 'Printable character sheet', onClick: () => handleExportPdf(c) },
-              { label: 'Export Markdown', sub: 'Editable character sheet (.md)', onClick: () => exportMarkdown(c, db) },
+              { label: 'Export Markdown', sub: 'Editable sheet (.md) or Discord text', onClick: () => showMarkdownExport(c, db) },
               { label: 'Delete', danger: true, onClick: () => askDelete(c) },
             ]}
           >

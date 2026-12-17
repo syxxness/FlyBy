@@ -36,7 +36,7 @@ import { openGlossary } from '../../store/glossaryStore';
 import { FEEDBACK_URL } from '../../feedback';
 import useTutorialStore, { startTutorial } from '../../store/tutorialStore';
 import { TUT } from '../../tutorial/anchors';
-import { exportMarkdown } from '../common/exportMarkdown';
+import { showMarkdownExport } from '../common/markdownExportDialog';
 import { showPdfExport } from '../common/pdfExportDialog';
 import Icon from '../common/Icon';
 import { buttonClass } from '../common/buttonClass';
@@ -84,7 +84,7 @@ export default function CharacterMenu({ character, db, derived, save, mode, tour
   const openFiles = () =>
     menu({
       title: 'Export & import',
-      content: <SheetFilesMenu onExportFoundry={exportFoundry} onExportPdf={exportPdf} onExportMarkdown={() => exportMarkdown(character, db, derived)} onImport={pickFile} />,
+      content: <SheetFilesMenu onExportFoundry={exportFoundry} onExportPdf={exportPdf} onExportMarkdown={() => showMarkdownExport(character, db, derived)} onImport={pickFile} />,
     });
   const openGuideMenu = () =>
     menu({

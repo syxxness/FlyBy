@@ -3,7 +3,7 @@
 ## Branches and scope
 
 - `main` tracks PinkJoao/FlyBy. Keep it clean. Integrate upstream into `self-hosted` and keep independent features on topic branches.
-- Current fork changes include the Adept slot and casting fixes, Markdown character sheets, Docker Compose with Nginx, and `tools/docker-image.sh` for registry-free deployment. The upstream app stores characters and play history separately in IndexedDB.
+- Current fork changes include the Adept slot and casting fixes, Markdown character sheets with content options and a Discord summary, Docker Compose with Nginx, and `tools/docker-image.sh` for registry-free deployment. The upstream app stores characters and play history separately in IndexedDB.
 - Keep the rules engine and existing JSON formats shared with upstream. Limit hosted changes to server code, storage adapters, startup, content selection, and account controls.
 
 ## Hosted implementation

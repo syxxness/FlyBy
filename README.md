@@ -52,6 +52,10 @@ Switch a character from **Build** to **Play** and the sheet becomes the one you 
 
 Choose **Export Markdown** from a character’s options on the home screen or from **Export & import** in Build or Play. The editable `.md` file includes stats, feature names and choices, spells by source, equipment and biography. It uses maximum HP and resource totals. Use Foundry JSON for a backup you can import into FlyBy.
 
+**Content** works like the PDF export. **Compact**, the default, lists feature and item names with a spell table. **Standard** and **Complete** add the full feature text, item text and lore. **Customize** turns sections on or off, sets the detail for each group and shows spells as a table or as a list by level. Your choices are saved on the device.
+
+Set **Format** to **Discord** for a short summary to paste into a Discord message: core stats, abilities and saves, attacks and the spells the character can cast. It uses no tables, because Discord does not show them. A long summary is split into messages under Discord’s 2,000-character limit, each with its own **Copy** button.
+
 ### PDF export
 
 Export a filled-in, printable sheet made for FlyBy, on white or parchment: a combat page with the portrait, boxes to tick for hit points, death saves, spell slots and limited-use abilities, then your features, spells, equipment and story. Keep it to a few pages or print everything in full.
